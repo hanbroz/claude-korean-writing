@@ -124,10 +124,11 @@ def touched_docs(cwd, tools, start):
     found = {}
     for raw in HTML_PATH.findall(tools.replace("\\\\", "/")):
         p = os.path.normpath(raw if os.path.isabs(raw) else os.path.join(cwd or "", raw))
-        # 글에 적힌 //서버/공유 경로를 열면 Windows 가 그 서버로 로그인 정보를 보낸다. 작업 폴더와 같은 공유만 연다.
-        drive = os.path.normcase(os.path.splitdrive(p)[0])
-        if drive.startswith("\\\\") and drive != os.path.normcase(os.path.splitdrive(os.path.normpath(cwd or ""))[0]):
-            continue
+        # 글에 적힌 //서버/공유 경로를 열면 Windows 가 그 서버로 로그인 정보를 보낸다. 드라이브 문자나 작업 폴더의 공유로 시작하는 경로만 연다.
+        if os.name == "nt":
+            drive, own = (os.path.normcase(os.path.splitdrive(os.path.normpath(x or "."))[0]) for x in (p, cwd))
+            if not drive or not (re.fullmatch("[a-z]:", drive) or drive == own):
+                continue
         if os.path.isfile(p) and os.path.getmtime(p) >= t0:
             found.setdefault(os.path.normcase(p), p)
     return list(found.values())
@@ -234,7 +235,11 @@ def self_check():
             asked, real = [], os.path.isfile
             os.path.isfile = lambda p: bool(asked.append(p))
             try:
-                touched_docs(root, json.dumps({"content": "<a href=//host/share/a.html> \\\\host\\share\\b.html //./pipe/c.html"}), past)
+                text = r"<a href=//host/share/a.html> \\host\share\b.html //./pipe/c.html //?/UNC/host/share/d.html"
+                text += r" /??/UNC/host/share/e.html \??\UNC\host\share\f.html"
+                for base in (root, "", r"\\work\share\docs"):
+                    touched_docs(base, json.dumps({"content": text}), past)
+                asked = [p for p in asked if not re.match(r"[A-Za-z]:\\|\\\\work\\share\\", p)]
             finally:
                 os.path.isfile = real
             assert not asked, "외부 서버 경로에 접근함: %r" % asked
