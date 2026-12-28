@@ -1,0 +1,6 @@
+{
+  "name": "korean-writing",
+  "description": "Claude가 한국어 보고서와 답변에서 지어낸 표현, 비유, 번역체를 쓰지 않게 하는 스킬과 자동 검사",
+  "author": { "name": "hanbroz" },
+  "repository": "https://github.com/hanbroz/claude-korean-writing"
+}

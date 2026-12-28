@@ -1,0 +1,42 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/korean-writing/scripts/plain_korean_check.py\" 2>/dev/null || python \"${CLAUDE_PLUGIN_ROOT}/skills/korean-writing/scripts/plain_korean_check.py\"",
+            "timeout": 10,
+            "statusMessage": "한국어 글쓰기 원칙 불러오기"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/korean-writing/scripts/plain_korean_check.py\" 2>/dev/null || python \"${CLAUDE_PLUGIN_ROOT}/skills/korean-writing/scripts/plain_korean_check.py\"",
+            "timeout": 10,
+            "statusMessage": "문서의 한국어 표현 확인"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/korean-writing/scripts/plain_korean_check.py\" 2>/dev/null || python \"${CLAUDE_PLUGIN_ROOT}/skills/korean-writing/scripts/plain_korean_check.py\"",
+            "timeout": 10,
+            "statusMessage": "답변의 한국어 표현 확인"
+          }
+        ]
+      }
+    ]
+  }
+}
