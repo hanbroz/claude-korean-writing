@@ -191,3 +191,7 @@ skills/korean-writing/scripts/plain_korean_check.py     검사 프로그램
 ```bash
 python skills/korean-writing/scripts/plain_korean_check.py --self-check
 ```
+
+## 라이선스
+
+[MIT 라이선스](LICENSE)를 적용합니다. 저작권 표시와 라이선스 문구를 남기면 누구나 사용, 수정, 재배포할 수 있습니다.
